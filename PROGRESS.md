@@ -26,6 +26,12 @@ Owns: the DBMS1 service and its CDC configuration; the Assignment 1 database (sc
 
 <!-- newest entry on top -->
 
+### 2026-12-20 — Step 0: ran the demo, pipeline works end to end
+- Did: ran the full demo from a clean state — `make up`, `make register-mysql2pg`, `make status`, `make topics`, `make replay`, `make three-answers`, `make verify`, and inspected change events with `scripts/consume.sh`.
+- Worked: both connectors and tasks RUNNING; the three `a1.university.*` topics present; three answers Rusu/Pop/Rusu on both engines; `make verify` reported ALL TABLES MATCH; change events show `op=r` (snapshot) and `op=u`/`op=c` (replay).
+- Failed: two helper fixes needed to run on this machine — `scripts/status.sh` raised a Python 3.12+ f-string SyntaxError (bound the dict values to plain variables); the `verify` service command in `docker-compose.yml` failed in the container shell as a folded YAML string (switched it to an exec-form `sh -c` list).
+- Evidence: `make status` output; `make verify` ALL TABLES MATCH; one full `ward_head_version` change event.
+
 
 ---
 
