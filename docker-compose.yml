@@ -126,9 +126,10 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
       SOURCE_DB: university
       TARGET_DB: target
-    command: >
-      sh -c "pip install --quiet --no-cache-dir 'mysql-connector-python==9.3.0' 'psycopg[binary]==3.2.9'
-             && python verify.py"
+    command:
+      - sh
+      - -c
+      - pip install --quiet --no-cache-dir 'mysql-connector-python==9.3.0' 'psycopg[binary]==3.2.9' && python verify.py
 
 volumes:
   mysql-data:
