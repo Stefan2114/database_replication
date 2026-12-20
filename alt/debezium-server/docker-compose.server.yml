@@ -1,0 +1,18 @@
+# Run alongside the main compose file: no Kafka, no Connect.
+#   docker compose -f docker-compose.yml -f alt/debezium-server/docker-compose.server.yml --profile server up -d mysql postgres debezium-server
+services:
+  debezium-server:
+    image: quay.io/debezium/server:3.6
+    container_name: a1-debezium-server
+    profiles: ["server"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./alt/debezium-server/application.properties:/debezium/config/application.properties:ro
+      - dbz-server-data:/debezium/data
+    ports: ["8084:8080"]
+volumes:
+  dbz-server-data:
