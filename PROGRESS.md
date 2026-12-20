@@ -33,10 +33,16 @@ Owns: the DBMS1 service and its CDC configuration; the Assignment 1 database (sc
 - Evidence: `make status` output; `make verify` ALL TABLES MATCH; one full `ward_head_version` change event.
 
 ### 2026-12-20 — Step 1: PostgreSQL as DBMS1 source with the Assignment 1 database
-- Did: pointed the postgres service at the `university` database (schema + healthcheck), kept `wal_level=logical`. Removed the demo target init files and added the source init scripts: `01_cdc_user.sql` (debezium LOGIN REPLICATION role + CREATE on db), `10_schema.sql` (copied from Assignment 1 `01_schema.sql`, keeping the `football` schema), `11_data.sql` (copied from Assignment 1 `02_data.sql`). Kept `timeline/03_timeline.sql` outside init for the step 4 replay.
-- Worked: `make reset && make up` built the database cleanly; `\dn` shows the `football` schema, `\dt football.*` shows all 8 tables, and row counts match Assignment 1 (6 clubs, 10 coaches, 64 players, 64 player_versions, 60 contracts, 6 head coaches, 6 named_periods, 1 tx_registry).
-- Failed: changed the CDC role setup for the `football` schema — the demo's debezium role granted SELECT on `public`, but my tables live in `football`, so SELECT is granted on `football` at the end of `10_schema.sql` (after the schema's DROP/CREATE). Also converted the transaction-time columns from `TIMESTAMPTZ(6)` to `TIMESTAMP(6)` (and `tt_end()`/`sim_now()` to return `timestamp`) because the project requires no-time-zone transaction time; values stay the same UTC instants.
-- Evidence: `\dn` and `\dt football.*` output; the per-table row counts after the initial load.
+- Did: pointed the postgres service at the `football` database (schema + healthcheck), kept `wal_level=logical`. Removed the demo target init files and added the source init scripts: `01_cdc_user.sql` (debezium LOGIN REPLICATION role), `10_schema.sql` (copied from Assignment 1 `01_schema.sql`, tables in the `public` schema), `11_data.sql` (copied from Assignment 1 `02_data.sql`). Kept `timeline/03_timeline.sql` outside init for the step 4 replay.
+- Worked: `make reset && make up` built the database cleanly; `\dt public.*` shows all 8 tables and row counts match Assignment 1 (6 clubs, 10 coaches, 64 players, 64 player_versions, 60 contracts, 6 head coaches, 6 named_periods, 1 tx_registry).
+- Failed: converted the transaction-time columns from `TIMESTAMPTZ(6)` to `TIMESTAMP(6)` (and `tt_end()`/`sim_now()` to return `timestamp`) because the project requires no-time-zone transaction time; values stay the same UTC instants.
+- Evidence: `\dt public.*` output; the per-table row counts after the initial load.
+
+### 2026-12-20 — Step 2: PostgreSQL CDC-ready and the source connector
+- Did: confirmed CDC prerequisites on the running Postgres (`wal_level=logical`, `max_replication_slots=10`, `max_wal_senders=10`; the `debezium` role has LOGIN + REPLICATION and SELECT on all tables). Wrote `connectors/source.json` from `connectors/postgres-source.json`: `PostgresConnector`, `plugin.name=pgoutput`, `topic.prefix=a1`, `schema.include.list=public`, `database.dbname=football`, `snapshot.mode=initial`, `time.precision.mode=adaptive_time_microseconds`, `decimal.handling.mode=precise`.
+- Worked: `scripts/register.sh connectors/source.json` → `src-postgres-football` RUNNING with task0 RUNNING; `make topics` shows all 8 `a1.public.*` topics (one per table), so the initial snapshot published every table.
+- Failed: first try used `publication.autocreate.mode=filtered`; the task FAILED with `must be owner of table club` — `CREATE PUBLICATION ... FOR TABLE` requires table ownership and `debezium` only has SELECT. Fix: create the publication `a1_pub` in `10_schema.sql` as the owner (postgres) and set `publication.autocreate.mode=disabled` so the connector just uses it.
+- Evidence: `make status` RUNNING; `make topics` list of `a1.public.*`; the publication `a1_pub` in `pg_publication_tables`.
 
 
 ---

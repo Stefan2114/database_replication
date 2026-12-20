@@ -1,10 +1,12 @@
 \set ON_ERROR_STOP on
 SET client_min_messages = warning;
 SET TIME ZONE 'UTC';
+SET search_path TO public;
 
-DROP SCHEMA IF EXISTS football CASCADE;
-CREATE SCHEMA football;
-SET search_path TO football, public;
+DROP TABLE IF EXISTS head_coach_version, contract_version, player_version,
+                     named_period, coach, player, club, tx_registry CASCADE;
+DROP FUNCTION IF EXISTS begin_change(text, text, text), current_tx(),
+                        sim_now(), tt_end(), vt_end() CASCADE;
 
 CREATE FUNCTION vt_end() RETURNS date LANGUAGE sql IMMUTABLE
 AS $$ SELECT DATE '9999-12-31' $$;
@@ -110,6 +112,15 @@ CREATE INDEX ix_contract_asof    ON contract_version   (player_id, tx_to, valid_
 CREATE INDEX ix_player_ver_asof  ON player_version     (player_id, tx_to, valid_from);
 CREATE INDEX ix_head_coach_asof  ON head_coach_version (club_id,   tx_to, valid_from);
 
--- CDC grants for the debezium role (created in 01_cdc_user.sql), now that the tables exist.
-GRANT USAGE ON SCHEMA football TO debezium;
-GRANT SELECT ON ALL TABLES IN SCHEMA football TO debezium;
+-- Publication for the Debezium source connector (step 2). Created here by the table
+-- owner (postgres), because CREATE PUBLICATION ... FOR TABLE requires table ownership;
+-- the connector uses it with publication.autocreate.mode=disabled.
+CREATE PUBLICATION a1_pub FOR TABLE
+    tx_registry,
+    club,
+    player,
+    coach,
+    named_period,
+    player_version,
+    contract_version,
+    head_coach_version;

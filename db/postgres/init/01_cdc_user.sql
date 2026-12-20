@@ -1,14 +1,12 @@
--- Runs once, on first start of the PostgreSQL container, connected to database `university`.
+-- Runs once, on first start of the PostgreSQL container, connected to database `football`.
 -- CDC role for Debezium (PostgreSQL as the source, step 2).
 --
 -- REPLICATION  : required to read the logical replication stream (pgoutput).
 -- LOGIN         : the connector connects as this role.
--- CREATE on DB  : lets the connector create its own publication.
---
--- SELECT on the captured tables is granted at the end of 10_schema.sql, after the
--- football schema and its tables exist (10_schema.sql drops and recreates the schema,
--- so grants must be applied there, not here).
+-- SELECT         : Debezium reads each captured table during the initial snapshot;
+--                  default privileges cover the tables 10_schema.sql creates afterwards.
 
 CREATE ROLE debezium WITH LOGIN REPLICATION PASSWORD 'dbz';
 
-GRANT CREATE ON DATABASE university TO debezium;
+GRANT USAGE ON SCHEMA public TO debezium;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO debezium;

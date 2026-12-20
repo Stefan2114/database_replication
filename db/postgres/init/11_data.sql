@@ -1,7 +1,7 @@
 \set ON_ERROR_STOP on
 SET client_min_messages = warning;
 SET TIME ZONE 'UTC';
-SET search_path TO football, public;
+SET search_path TO public;
 
 SET app.sim_now = '2025-07-01 09:00:00+00';
 SELECT begin_change('system', 'E1 initial load: league goes live for season 2025-26', 'load');
