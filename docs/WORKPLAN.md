@@ -1,37 +1,44 @@
-# Splitting the work in a pair
+# Work plan and grading
 
-Two ways to divide the project. Pick one and write it in the report (section 1).
-Whatever the split, **both** students must be able to run the full pipeline from
-scratch at the demonstration, and I will ask each of you one question about the
-other's part.
+The project is done in pairs, with one fixed split of the work. Student 1 is the source owner (DBMS1, PostgreSQL, the Assignment 1 database that is replicated); Student 2 is the target owner (DBMS2, MySQL). Both students must be able to run the whole pipeline from scratch, and both appear in the recording.
 
-## Option A — split by side (recommended)
+## Who does what
 
-| | Source owner | Target owner |
+The steps are defined in INSTRUCTIONS.md; this is the split.
+
+| | Student 1: source owner, DBMS1 | Student 2: target owner, DBMS2 |
 | --- | --- | --- |
-| Owns | the Assignment 1 database that is replicated, the MySQL (or PostgreSQL) container, the binlog/WAL configuration, the **source connector** | the other engine, the **schema translation**, the **sink connector(s)**, the verification tooling |
-| Steps in `INSTRUCTIONS.md` | 1, 2, 4 (replay), 7 if the source is PostgreSQL | 3, 4 (verify + queries on the target), 6 |
-| Game day (step 5) | experiments 2 (Connect down) and 3 (schema change) | experiments 1 (target down) and 5 (CHECK violation); 4 and 6 together |
-| Report sections | 2, 3, 5 | 4, 6, 7 |
-| Typical traps to own | privileges, `database.server.id`, binlog retention, replay ordering | type mapping, FK ordering during snapshot, `record_key` without a PK, `quote.identifiers` |
+| Owns | the DBMS1 service and its CDC configuration; the Assignment 1 database (schema, initial load, timeline); `connectors/source.json`; the replay command | the DBMS2 service; the schema translation; `connectors/sink.json`; `scripts/verify.py`; the measurements |
+| Steps | 1, 2, and the source side of 4 | 3, and the verification/measurement side of 4 |
+| Failure testing (step 5) | 1 Connect down; 2 schema change; 3 a delete | 4 target down; 5 CHECK violation; 6 duplicate delivery |
+| Recording (step 6) | narrates the DBMS1 side; explains one decision from Student 2's part | narrates the DBMS2 side; explains one decision from Student 1's part |
+| Typical traps | logical WAL not enabled; privileges of the CDC user; init scripts that create the database or depend on file order; a timeline that needs one session | timestamps mapped to a type with time zone; generated keys on the target; foreign keys on the target; topic names not matched by `topics.regex`; a failed sink task stopping all tables |
 
-Joint: step 0 (smoke test, together, first hour), the propagation-delay measurement, the discussion in step 6, the demonstration.
+Steps 0 (the demo) and 6 (upload and recording) are done together. In the report, sections 1, 7 and 8 and the shared rows of section 2 are written together; REPORT_TEMPLATE.md marks who owns each remaining row.
 
-## Option B — split by phase
+## Grading
 
-| Phase | Student 1 | Student 2 |
-| --- | --- | --- |
-| Week 1: environment and snapshot (steps 0–3) | leads; the other reviews and reproduces on their machine | reviews, reproduces, writes the translation table |
-| Week 2: replay and verification (step 4) | writes the delay measurement | leads; the other reviews |
-| Week 3: game day and change log (steps 5–6) | experiments 1, 3, 5 | experiments 2, 4, 6 and the change-log analysis |
-| Report | sections 2, 4, 6 | sections 3, 5, 7; both write section 8 |
+Maximum 8 points. Both students receive the same mark unless the step log and the recording show a clear imbalance; then the mark is split according to the step log. If the step log shows one student doing more than 65% of the work, the marks are split accordingly.
 
-Option B keeps both students in every layer but needs more coordination; use it
-if you both want to learn both sides and can meet twice a week.
+| Part | Steps | Criterion | Points |
+| --- | --- | --- | --- |
+| Environment and source | 0 to 2 | the DBMS1 service, its CDC prerequisites and the source connector work from a clean state (`make reset`); the configuration is explained (settings, privileges) | 1.5 |
+| Target and schema translation | 3 | the DBMS2 service and the sink connector work; every type mapped from DBMS1 to DBMS2 and justified; the foreign-key decision explained | 1.5 |
+| Snapshot, replay, verification | 4 | the verification matches after the snapshot and after the replay; Q0, Q6 and the orphan check agree on DBMS1 and DBMS2; propagation delay measured | 2.0 |
+| Failure testing | 5 | all six tests, each with expectation, observation and explanation | 1.5 |
+| Report, upload and recording | 6 | step log complete and initialled; failed attempts documented; files uploaded unarchived in `Project/surname1_surname2`; recording from a clean state, at most ten minutes, both students speaking, each explaining one decision from the other's part | 1.5 |
+| **Total** | | | **8.0** |
 
-## Rules that apply to both options
+Deductions:
 
-- Authorship: either a local Git history (`git init` in the unzipped folder, both as committers, small commits with real names — no remote needed) **or** a step log in the report where every row names who did it and is initialled by both. The step log is mandatory in both cases.
-- Every step's evidence goes into the report the day it is done, not at the end.
-- The "failed attempts" section is mandatory, as in Assignment 1: what you tried, why it did not work, what you changed.
-- If the step log (or the commit log, if you keep one) shows one student doing more than 65% of the work and the report says 50/50, I will ask why.
+- The recording does not start from a clean state, or the pipeline fails in it: lose the 1.5 points for environment and source.
+- Docker volumes, data dumps or archives in the uploaded folder instead of the files themselves: −0.5.
+- A sink that silently drops rows (counts differ and the report does not notice): −1.0. Noticing and explaining a difference earns full marks for that check.
+
+Due date: see the Teams announcement. The upload time in the Teams folder counts as the hand-in time.
+
+## Rules
+
+- The step log in the report is the record of who did what: one row per step, written the day the work is done, initialled by both students.
+- Failed attempts are mandatory: what you tried, the error, what you changed.
+- The evidence of each step goes into the report when the step is done, not at the end.

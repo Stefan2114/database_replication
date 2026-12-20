@@ -1,77 +1,80 @@
-# Project report — Assignment 1 → CDC with Debezium
+# Report template
 
-**Team:** <name 1> (<role>), <name 2> (<role>)
-**Source database:** <whose Assignment 1>, <engine and version> → **Target:** <engine and version>
-**Hand-in archive:** a1-sync-<surnames>.zip · **Local Git used:** yes / no · **Demonstration date:** <date>
+Write the report in any editor, following this structure, and upload it as `REPORT.pdf` into your folder `Project/surname1_surname2` (INSTRUCTIONS.md, step 6). Paste the evidence as text (command output, log lines, query results) in monospaced blocks, not as screenshots, and name who produced each piece. Maximum 10 pages.
 
-Fill every section. Where a step has evidence, paste it (text, not screenshots)
-in a fenced block and name who produced it. Keep the whole report under 10 pages.
+| Field | Value |
+| --- | --- |
+| Student 1 (source owner) | |
+| Student 2 (target owner) | |
+| DBMS1 (source): DBMS and version | |
+| DBMS2 (target): DBMS and version | |
+| Teams folder | `Project/surname1_surname2` |
+| Recording: file name and length | `surname1_surname2_demo.mp4` |
 
-## 1. Work split
+## 1. Work split (together)
 
-Option chosen (A or B) and the table of who owned what. If you kept a local Git
-history, paste `git shortlog -sn`; otherwise the step log in section 9 is the record.
+Confirm the split of WORKPLAN.md and list any deviation, with the reason.
 
-## 2. Environment (step 0–2)
+## 2. Environment (steps 0 to 3)
 
 | Item | Value | By |
 | --- | --- | --- |
-| Debezium / Kafka / MySQL / PostgreSQL versions | | |
-| `make status` after registration | | |
-| Source CDC variables (`log_bin`, `binlog_format`, `binlog_row_image`) | | |
-| Debezium privileges and why each is needed | | |
-| First change event (one JSON, trimmed) | | |
+| Demo (step 0): `make status`, one complete change event, `make verify` | | together |
+| Versions of DBMS1, DBMS2, Kafka, Debezium | | together |
+| `docker-compose.yml`: the DBMS1 service and its CDC settings | | Student 1 |
+| CDC prerequisites of DBMS1 and the queries that check them | | Student 1 |
+| CDC user, its privileges, and why each is needed | | Student 1 |
+| `connectors/source.json`: connector class and every property you changed | | Student 1 |
+| `docker-compose.yml`: the DBMS2 service | | Student 2 |
+| `connectors/sink.json`: JDBC URL, `topics.regex`, route, and every other property you changed | | Student 2 |
 
-## 3. Source schema and initial load (step 1)
+## 3. Source schema and initial load (step 1, Student 1)
 
-Tables and row counts after the initial load. Any change you had to make to the
-Assignment 1 scripts to run them here, and why.
+The init mechanism used for DBMS1. The tables and their row counts after the initial load. Every change you made to the Assignment 1 scripts to run them here, with the reason.
 
-## 4. Schema translation (step 3)
+## 4. Schema translation (step 3, Student 2)
 
-The translation table for **your** schema (every type that appears), the FK
-ordering decision, and — if you also let the sink create the tables — the
-differences between the generated DDL and yours.
+The mapping table from DBMS1 to DBMS2 for every type in the schema. The foreign-key decision and its justification. The list of tables on DBMS2.
 
 ## 5. Snapshot, replay and verification (step 4)
 
-| Check | Source | Target | Match? | By |
+| Check | DBMS1 | DBMS2 | Match | By |
 | --- | --- | --- | --- | --- |
-| `make verify` after the snapshot | | | | |
-| `make verify` after the replay | | | | |
-| Q0 integrity view | | | | |
-| Q6 three answers | | | | |
-| Propagation delay (ms), method | | | | |
+| Verification after the snapshot | | | | Student 2 |
+| Replay command used | | | | Student 1 |
+| Verification after the replay | | | | Student 2 |
+| Changes made to `verify.py` | | | | Student 2 |
+| Q0 integrity view | | | | Student 2 |
+| Q6 three answers | | | | Student 2 |
+| Orphan check | | | | Student 2 |
+| Propagation delay: n, median ms, maximum ms | | | | Student 2 |
 
-## 6. Game day (step 5)
+## 6. Failure testing (step 5)
 
-One table row per experiment (at least three):
+| # | Test | Expected | Observed (timestamps, log lines) | Explanation | By |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Connect down | | | | Student 1 |
+| 2 | Schema change | | | | Student 1 |
+| 3 | A delete | | | | Student 1 |
+| 4 | Target down | | | | Student 2 |
+| 5 | CHECK violation | | | | Student 2 |
+| 6 | Duplicate delivery | | | | Student 2 |
 
-| Experiment | Expected | Observed (with timestamps / log lines) | Explanation | By |
-| --- | --- | --- | --- | --- |
+## 7. Failed attempts (together)
 
-## 7. The change log as transaction time (step 6)
+What did not work, in order, with the error message and what you changed. This section is graded; "everything worked the first time" is not a credible answer.
 
-One entity's history from the `*_changelog` table, with `tx_from`/`tx_to` and
-`cdc_source_ts_ms` side by side, and two paragraphs relating it to the bitemporal
-model of course 2.
+## 8. Step log (together)
 
-## 8. Failed attempts
+One row per step, written the day the work is done. This is the record used for grading.
 
-What did not work, in order, with the error message and what you changed. This
-section is graded; "everything worked the first time" is not a credible answer.
-
-## 9. Step log (for grading)
-
-Append one line per step as you go. This is the record I grade from.
-
-| Date | Step | What was done | Who | Evidence location (section / file) | Initials (both) |
-| --- | --- | --- | --- | --- |
-| | 0 | smoke test | both | §2 | |
-| | 1 | | | | |
-| | 2 | | | | |
-| | 3 | | | | |
-| | 4 | | | | |
-| | 5.x | | | | |
-| | 6 | | | | |
-| | 7 (optional) | | | | |
+| Date | Step | What was done | Who | Evidence (section) | Initials S1 | Initials S2 |
+| --- | --- | --- | --- | --- | --- | --- |
+| | 0 | demo | both | 2 | | |
+| | 1 | | Student 1 | 2, 3 | | |
+| | 2 | | Student 1 | 2 | | |
+| | 3 | | Student 2 | 2, 4 | | |
+| | 4 | | both | 5 | | |
+| | 5.1 to 5.3 | | Student 1 | 6 | | |
+| | 5.4 to 5.6 | | Student 2 | 6 | | |
+| | 6 | upload and recording | both | | | |
