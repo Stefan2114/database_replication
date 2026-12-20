@@ -45,13 +45,13 @@ services:
       - max_replication_slots=10
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
-      POSTGRES_DB: target                # the replica database (target)
+      POSTGRES_DB: university            # the Assignment 1 database (source)
     ports: ["5432:5432"]
     volumes:
       - pg-data:/var/lib/postgresql/data
       - ./db/postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d target"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d university"]
       interval: 10s
       timeout: 5s
       retries: 12
