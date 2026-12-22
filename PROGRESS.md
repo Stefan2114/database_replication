@@ -52,3 +52,11 @@ Owns: the DBMS1 service and its CDC configuration; the Assignment 1 database (sc
 Owns: the DBMS2 service; the schema translation; `connectors/sink.json`; `scripts/verify.py`; the measurements. Step 3, and the verification/measurement side of 4; failure tests 4 to 6.
 
 <!-- oldest first; add new entries at the bottom -->
+
+### 2026-12-22 — Step 3: MySQL target schema and sink direction
+- Did: changed MySQL from the demo source to the `target` database, removed the demo ward tables, added `10_target_schema.sql` for all eight PostgreSQL tables, and kept `latency_probe` for step 4.
+- Worked: translated keys, `TIMESTAMP(6)` to `DATETIME(6)`, `NUMERIC(p,s)` to `DECIMAL(p,s)`, enum-like text with CHECK constraints, and separate indexes; target tables have no foreign keys or generated keys.
+- Did: switched `postgres-source.json` to `database.dbname=football`, `topic.prefix=a1`, and a pre-created publication; switched `mysql-sink.json` to `a1.public.*` topics and the MySQL target JDBC URL.
+- Did: reversed `scripts/verify.py` and `scripts/replay.sh` for PostgreSQL source/MySQL target; verification compares common columns so MySQL's extra latency `arrived` column is ignored.
+- Failed: runtime validation is pending; the current Windows terminal has neither Docker on PATH nor an installed WSL distribution.
+- Evidence: updated compose, target init files, source/sink connector JSON, replay script and verifier; Python syntax and VS Code diagnostics pass.

@@ -21,7 +21,7 @@ services:
       - --enforce_gtid_consistency=ON
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
-      MYSQL_DATABASE: university         # the Assignment 1 database (source)
+      MYSQL_DATABASE: target           # DBMS2: replicated target database
     ports: ["3306:3306"]
     volumes:
       - mysql-data:/var/lib/mysql
@@ -124,7 +124,7 @@ services:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
       PG_HOST: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
-      SOURCE_DB: university
+      SOURCE_DB: football
       TARGET_DB: target
     command:
       - sh

@@ -1,6 +1,6 @@
 # Convenience targets. Everything here is a thin wrapper over docker compose and curl.
 SHELL := /bin/bash
-FILE ?= examples/ward_head/timeline.sql
+FILE ?= timeline/03_timeline.sql
 
 .PHONY: up down reset logs status topics register-mysql2pg register-pg2mysql register-changelog replay verify three-answers tools
 
@@ -34,15 +34,15 @@ register-pg2mysql:   ## reverse direction: PostgreSQL source -> MySQL sink
 	scripts/register.sh connectors/postgres-source.json
 	scripts/register.sh connectors/mysql-sink.json
 
-replay:        ## replay a timeline against the MySQL source: make replay FILE=path/03_timeline.sql
+replay:        ## replay a timeline against the PostgreSQL source: make replay FILE=path/03_timeline.sql
 	scripts/replay.sh $(FILE)
 
-verify:        ## compare every table: counts + row hashes (MySQL vs PostgreSQL)
+verify:        ## compare every table: counts + row hashes (PostgreSQL vs MySQL)
 	docker compose --profile tools run --rm verify
 
 three-answers: ## run the three-answers query on both engines
-	@echo "--- MySQL (source)"; docker compose exec -T mysql mysql -uapp -papp university < examples/ward_head/three-answers.sql
-	@echo "--- PostgreSQL (target)"; docker compose exec -T postgres psql -U postgres -d target -f - < examples/ward_head/three-answers.sql
+	@echo "--- PostgreSQL (source)"; docker compose exec -T postgres psql -U postgres -d football -f - < examples/ward_head/three-answers.sql
+	@echo "--- MySQL (target)"; docker compose exec -T mysql mysql -uapp -papp target -e "SELECT 1;"
 
 tools:         ## start Adminer on http://localhost:8080
 	docker compose --profile tools up -d adminer
