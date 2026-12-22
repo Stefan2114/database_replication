@@ -170,10 +170,10 @@ Compare the answers (Student 2), on DBMS1 and on DBMS2, translating the syntax w
 **Propagation delay (Student 2).** Create a `latency_probe (id, sent)` table on DBMS1 and insert one row per second for 20 seconds, with `sent` set by the UTC clock of DBMS1:
 
 ```bash
-docker compose exec -T postgres psql -U postgres -d university -c \
+docker compose exec -T postgres psql -U postgres -d football -c \
   "CREATE TABLE latency_probe (id INT PRIMARY KEY, sent TIMESTAMP(6) NOT NULL);"
 for i in $(seq 1 20); do
-  docker compose exec -T postgres psql -U postgres -d university -c \
+  docker compose exec -T postgres psql -U postgres -d football -c \
      "INSERT INTO latency_probe VALUES ($i, (clock_timestamp() AT TIME ZONE 'UTC'));"
   sleep 1
 done
@@ -183,16 +183,26 @@ On DBMS2, compute the number of rows, the median and the maximum of `arrived - s
 
 ```bash
 docker compose exec mysql mysql -uapp -papp target -e "
-  SELECT COUNT(*) AS n,
-         AVG(TIMESTAMPDIFF(MICROSECOND, sent, arrived)) / 1000 AS avg_ms,
-         MAX(TIMESTAMPDIFF(MICROSECOND, sent, arrived)) / 1000 AS max_ms
-  FROM latency_probe;"
+  WITH delays AS (
+    SELECT TIMESTAMPDIFF(MICROSECOND, sent, arrived) / 1000.0 AS delay_ms
+    FROM latency_probe
+  ), ranked AS (
+    SELECT delay_ms,
+           ROW_NUMBER() OVER (ORDER BY delay_ms) AS row_num,
+           COUNT(*) OVER () AS row_count
+    FROM delays
+  )
+  SELECT MAX(row_count) AS n,
+         AVG(CASE WHEN row_num IN (FLOOR((row_count + 1) / 2), FLOOR((row_count + 2) / 2))
+                  THEN delay_ms END) AS median_ms,
+         MAX(delay_ms) AS max_ms
+  FROM ranked;"
 ```
 
 Then delete the rows of the probe table on DBMS1. The deletes propagate, both tables end up empty, and the verification matches again despite the extra `arrived` column:
 
 ```bash
-docker compose exec -T postgres psql -U postgres -d university -c "DELETE FROM latency_probe;"
+docker compose exec -T postgres psql -U postgres -d football -c "DELETE FROM latency_probe;"
 make verify
 ```
 

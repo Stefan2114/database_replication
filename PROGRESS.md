@@ -60,3 +60,9 @@ Owns: the DBMS2 service; the schema translation; `connectors/sink.json`; `script
 - Did: reversed `scripts/verify.py` and `scripts/replay.sh` for PostgreSQL source/MySQL target; verification compares common columns so MySQL's extra latency `arrived` column is ignored.
 - Failed: runtime validation is pending; the current Windows terminal has neither Docker on PATH nor an installed WSL distribution.
 - Evidence: updated compose, target init files, source/sink connector JSON, replay script and verifier; Python syntax and VS Code diagnostics pass.
+
+### 2026-12-22 — Step 4: startup validation blocked by folder sharing
+- Did: started Docker Desktop, validated the Compose file, parsed the source and sink connector JSON, and compiled `scripts/verify.py`.
+- Worked: Docker Engine responds; no prior project containers or named volumes existed before startup.
+- Failed: `docker compose up -d` was stopped because Docker Desktop reported `user declined directory sharing` for the project directory on `D:`. PostgreSQL did not start, so connectors, snapshot, replay, verification, Q0/Q6, orphan checks and latency measurements remain unrun.
+- Evidence: Compose output with the directory-sharing error; `docker compose ps -a` shows only `Created` containers; JSON parsing and Python compilation succeeded.

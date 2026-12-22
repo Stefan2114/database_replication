@@ -31,8 +31,8 @@ register-changelog:  ## optional: append-only change log tables in PostgreSQL (*
 	scripts/register.sh connectors/postgres-sink-changelog.json
 
 register-pg2mysql:   ## reverse direction: PostgreSQL source -> MySQL sink
-	scripts/register.sh connectors/postgres-source.json
-	scripts/register.sh connectors/mysql-sink.json
+	scripts/register.sh connectors/source.json
+	scripts/register.sh connectors/sink.json
 
 replay:        ## replay a timeline against the PostgreSQL source: make replay FILE=path/03_timeline.sql
 	scripts/replay.sh $(FILE)
